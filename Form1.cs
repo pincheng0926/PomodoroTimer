@@ -6,7 +6,7 @@ namespace PomodoroTimer; // 專案命名空間（請與你的 Form1.Designer.cs 一致）
 
 public partial class Form1 : Form // 定義主視窗類別
 {
-    int sec = 10; // 宣告剩餘秒數變數，測試階段專注先設為 10 秒
+    int sec = 25 * 60; // 宣告剩餘秒數變數，正式專注時間設為 25 分鐘（1500 秒）
     int min = 0; // 宣告顯示用分鐘變數
     int remSec = 0; // 宣告顯示用剩餘秒數變數
     int gap = 16; // 宣告按鈕並排時的水平間距變數
@@ -26,7 +26,7 @@ public partial class Form1 : Form // 定義主視窗類別
         timer1.Enabled = false; // 初始設定計時器為關閉狀態
         min = sec / 60; // 用整數除法計算初始分鐘數
         remSec = sec % 60; // 用餘數計算初始剩餘秒數
-        label1.Text = min.ToString("00") + ":" + remSec.ToString("00"); // 顯示初始倒數時間 00:10
+        label1.Text = min.ToString("00") + ":" + remSec.ToString("00"); // 顯示初始倒數時間 25:00
         lblStatus.AutoSize = true; // 讓狀態標籤依文字大小自動調整寬度與高度
         lblStatus.Font = new Font("Microsoft JhengHei UI", 14F, FontStyle.Bold); // 放大狀態字體為 14pt 粗體
         lblStatus.Text = "準備開始"; // 設定初始狀態文字為「準備開始」
@@ -56,7 +56,7 @@ public partial class Form1 : Form // 定義主視窗類別
         this.Controls.Add(comboBox1); // 將下拉選單加入表單控制項集合
         comboBox1.BringToFront(); // 將下拉選單移到最上層，避免被蓋住
         btnHelp.Text = "使用說明"; // 設定右下角按鈕文字為「使用說明」
-        btnHelp.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Regular); // 放大按鈕上的字體為 10pt
+        btnHelp.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Regular); // 設定按鈕上的字體為 10pt
         btnHelp.Width = 96; // 設定使用說明按鈕寬度為 96 像素
         btnHelp.Height = 32; // 設定使用說明按鈕高度為 32 像素
         btnHelp.Left = this.ClientSize.Width - btnHelp.Width - 12; // 靠右對齊表單右邊界並留 12 像素間距
@@ -76,7 +76,7 @@ public partial class Form1 : Form // 定義主視窗類別
         helpForm.FormBorderStyle = FormBorderStyle.FixedDialog; // 固定說明視窗邊框避免亂拉
         helpForm.StartPosition = FormStartPosition.CenterParent; // 讓說明視窗置中於主視窗
         Label lblHelpText = new Label(); // 建立顯示放大說明文字的標籤
-        lblHelpText.Font = new Font("Microsoft JhengHei UI", 12F, FontStyle.Regular); // 把說明文字放大到 12pt
+        lblHelpText.Font = new Font("Microsoft JhengHei UI", 12F, FontStyle.Regular); // 設定說明文字字體為 12pt
         lblHelpText.Location = new Point(20, 18); // 設定說明文字左上角座標
         lblHelpText.Size = new Size(400, 205); // 設定說明文字顯示區域大小
         lblHelpText.Text = // 填入番茄鐘介紹與操作說明
@@ -134,10 +134,10 @@ public partial class Form1 : Form // 定義主視窗類別
         {
             timer1.Enabled = false; // 停止計時器
             isBreak = 0; // 回到專注模式
-            sec = 10; // 將剩餘秒數重設回測試專注 10 秒
+            sec = 25 * 60; // 將剩餘秒數重設回正式專注 25 分鐘
             min = sec / 60; // 用整數除法重算分鐘數
             remSec = sec % 60; // 用餘數重算剩餘秒數
-            label1.Text = min.ToString("00") + ":" + remSec.ToString("00"); // 更新畫面時間為 00:10
+            label1.Text = min.ToString("00") + ":" + remSec.ToString("00"); // 更新畫面時間為 25:00
             lblStatus.Text = "準備開始"; // 重設後狀態恢復為「準備開始」
             lblStatus.Left = (this.ClientSize.Width - lblStatus.Width) / 2; // 重新讓狀態標籤水平置中
             button1.Text = "開始"; // 將主按鈕文字恢復為「開始」
@@ -187,11 +187,11 @@ public partial class Form1 : Form // 定義主視窗類別
                     }
                     sec = longMin * 60; // 依選擇的長休息分鐘數設定秒數
                 }
-                else // 未滿 4 輪時進入測試短休息
+                else // 未滿 4 輪時進入正式短休息
                 {
                     comboBox1.Visible = false; // 未滿 4 輪時隱藏長休息選單
-                    MessageBox.Show("專注時間到（已完成 " + doneCount + " 輪）！按下確定後直接開始 5 秒測試休息。"); // 提示專注結束並直接開始休息
-                    sec = 5; // 測試階段短休息設為 5 秒
+                    MessageBox.Show("專注時間到（已完成 " + doneCount + " 輪）！按下確定後直接開始 5 分鐘休息。"); // 提示專注結束並直接開始休息
+                    sec = 5 * 60; // 正式短休息設為 5 分鐘（300 秒）
                 }
                 isBreak = 1; // 切換成休息模式
                 min = sec / 60; // 用整數除法計算休息分鐘數
@@ -211,8 +211,8 @@ public partial class Form1 : Form // 定義主視窗類別
             {
                 isBreak = 0; // 切換回專注模式
                 comboBox1.Visible = false; // 隱藏長休息選單
-                MessageBox.Show("休息結束！按下確定後直接開始下一輪 10 秒測試專注。"); // 提示休息結束並直接開始下一輪專注
-                sec = 10; // 重設剩餘秒數為下一輪測試專注 10 秒
+                MessageBox.Show("休息結束！按下確定後直接開始下一輪 25 分鐘專注。"); // 提示休息結束並直接開始下一輪專注
+                sec = 25 * 60; // 重設剩餘秒數為下一輪正式專注 25 分鐘
                 min = sec / 60; // 用整數除法重算分鐘數
                 remSec = sec % 60; // 用餘數重算剩餘秒數
                 label1.Text = min.ToString("00") + ":" + remSec.ToString("00"); // 立即更新畫面顯示專注時間
