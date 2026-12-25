@@ -1,4 +1,3 @@
-
 using System; // 引入基本系統功能
 using System.Drawing; // 引入字體與視窗繪圖功能
 using System.Windows.Forms; // 引入 Windows Forms 控制項
@@ -7,7 +6,10 @@ namespace PomodoroTimer; // 設定專案命名空間
 
 public partial class Form1 : Form // 定義番茄鐘主視窗
 {
-    private int sec = 5; // 設定專注時間為 5 秒
+    private const int FocusSeconds = 25 * 60; // 正式專注時間：25 分鐘
+    private const int ShortBreakSeconds = 5 * 60; // 正式短休息時間：5 分鐘
+
+    private int sec = FocusSeconds; // 設定專注時間為 25 分鐘
     private int doneCount = 0; // 記錄已完成的專注循環次數
     private int gap = 16; // 設定按鈕之間的水平間距
     private bool isBreak = false; // 記錄目前是否處於休息模式
@@ -23,7 +25,7 @@ public partial class Form1 : Form // 定義番茄鐘主視窗
         timer1.Interval = 100; // 設定計時器每 100 毫秒更新一次
         timer1.Enabled = false; // 初始關閉計時器
 
-        label1.Text = "00:05"; // 設定初始顯示時間
+        UpdateTimeDisplay(); // 設定初始顯示時間（25:00）
 
         lblStatus.AutoSize = true; // 讓狀態標籤依文字自動調整大小
         lblStatus.Font = new Font("Microsoft JhengHei UI", 14F, FontStyle.Bold); // 設定狀態標籤字體
@@ -111,7 +113,7 @@ public partial class Form1 : Form // 定義番茄鐘主視窗
         if (ans == DialogResult.Yes) // 判斷使用者是否確認重設
         {
             timer1.Enabled = false; // 停止計時器
-            sec = 5; // 恢復專注時間為 5 秒
+            sec = FocusSeconds; // 恢復專注時間為 25 分鐘
             doneCount = 0; // 清除已完成循環次數
             isBreak = false; // 恢復專注模式
             comboBox1.SelectedIndex = 0; // 恢復長休息預設選項
@@ -144,7 +146,7 @@ public partial class Form1 : Form // 定義番茄鐘主視窗
 
             if (doneCount % 4 == 0) // 判斷是否完成第四輪
             {
-                DialogResult result = MessageBox.Show("已完成 " + doneCount + " 個循環！\n按下確定後選擇長休息時間。", "專注完成", MessageBoxButtons.OK, MessageBoxIcon.Information); // 顯示第一個完成提示彈窗
+                MessageBox.Show("已完成 " + doneCount + " 個循環！\n按下確定後選擇長休息時間。", "專注完成", MessageBoxButtons.OK, MessageBoxIcon.Information); // 顯示第一個完成提示彈窗
 
                 int selectedMinutes = SelectLongBreak(); // 開啟長休息選擇視窗並取得選擇的分鐘數
 
@@ -155,9 +157,9 @@ public partial class Form1 : Form // 定義番茄鐘主視窗
             }
             else // 如果尚未完成四輪
             {
-                MessageBox.Show("專注時間到！\n已完成 " + doneCount + " 輪。\n按下確定後直接開始 3 秒休息。", "專注完成", MessageBoxButtons.OK, MessageBoxIcon.Information); // 顯示專注完成提示彈窗
+                MessageBox.Show("專注時間到！\n已完成 " + doneCount + " 輪。\n按下確定後直接開始 5 分鐘休息。", "專注完成", MessageBoxButtons.OK, MessageBoxIcon.Information); // 顯示專注完成提示彈窗
 
-                sec = 3; // 設定短休息時間為 3 秒
+                sec = ShortBreakSeconds; // 設定短休息時間為 5 分鐘
                 isBreak = true; // 切換成休息模式
                 UpdateTimeDisplay(); // 更新短休息時間顯示
                 StartTimer(); // 按下確定後直接開始短休息
@@ -165,9 +167,9 @@ public partial class Form1 : Form // 定義番茄鐘主視窗
         }
         else // 如果剛結束的是休息階段
         {
-            MessageBox.Show("休息結束！\n按下確定後直接開始下一輪 5 秒專注。", "休息完成", MessageBoxButtons.OK, MessageBoxIcon.Information); // 顯示休息結束提示彈窗
+            MessageBox.Show("休息結束！\n按下確定後直接開始下一輪 25 分鐘專注。", "休息完成", MessageBoxButtons.OK, MessageBoxIcon.Information); // 顯示休息結束提示彈窗
 
-            sec = 5; // 設定下一輪專注時間為 5 秒
+            sec = FocusSeconds; // 設定下一輪專注時間為 25 分鐘
             isBreak = false; // 切換回專注模式
             UpdateTimeDisplay(); // 更新下一輪專注時間
             StartTimer(); // 按下確定後直接開始下一輪專注
@@ -233,7 +235,7 @@ public partial class Form1 : Form // 定義番茄鐘主視窗
         lblHelpText.Location = new Point(20, 18); // 設定說明文字位置
         lblHelpText.Size = new Size(400, 205); // 設定說明文字顯示範圍
         lblHelpText.Text = "【番茄鐘工作法】\n" + // 加入番茄鐘介紹標題
-                           "專注 5 秒後休息 3 秒，每完成 4 輪可選擇 15～30 分鐘長休息。\n\n" + // 說明測試版時間規則
+                           "專注 25 分鐘後休息 5 分鐘，每完成 4 輪可選擇 15～30 分鐘長休息。\n\n" + // 說明正式時間規則
                            "【操作說明】\n" + // 加入操作說明標題
                            "1. 按開始即可啟動倒數。\n" + // 說明開始操作
                            "2. 計時中可以暫停或繼續。\n" + // 說明暫停操作
